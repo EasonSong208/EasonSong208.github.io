@@ -1,0 +1,35 @@
+---
+import type { GetStaticPaths } from 'astro';
+import ProjectEntry from '../../components/ProjectEntry.astro';
+import { projects, type Project } from '../../data/content';
+import Layout from '../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = (() => projects
+  .filter((project) => project.details?.length)
+  .map((project) => ({ params: { slug: project.slug }, props: { project } }))) satisfies GetStaticPaths;
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+---
+
+<Layout title={project.title} description={project.abstract} image={project.cover}>
+  <div class="detail-page">
+    <a class="text-link" href="/research/">← Research</a>
+    <ProjectEntry project={project} detail />
+  </div>
+</Layout>
+
+<style>
+  .detail-page {
+    padding-block: clamp(2.25rem, 7vw, 5rem);
+  }
+
+  .detail-page > a {
+    display: inline-block;
+    margin-bottom: 1.5rem;
+    font-size: 0.9rem;
+  }
+</style>

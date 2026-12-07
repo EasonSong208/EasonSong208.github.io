@@ -1,0 +1,225 @@
+---
+import { profile } from '../data/profile';
+import Layout from '../layouts/BaseLayout.astro';
+
+const { name, university, field, role, cv } = profile;
+---
+
+<Layout title="CV" description={`Curriculum vitae of ${name}, an undergraduate studying ${field} at ${university}.`}>
+  <header class="page-heading">
+    <h1 class="page-title">Curriculum Vitae</h1>
+    <p class="page-intro">{name} · {university}</p>
+  </header>
+
+  <section class="cv" aria-labelledby="cv-heading">
+    <div class="cv-summary">
+      <div>
+        <h2 class="section-title" id="cv-heading">{cv ? 'CV Preview' : 'Academic Profile'}</h2>
+        {cv
+          ? cv.updated && <p>Updated {cv.updated}</p>
+          : <p>{role} in {field}</p>}
+      </div>
+      {cv && (
+        <div class="cv-download">
+          <form data-cv-src={cv.src} method="post" autocomplete="off" hidden>
+            <label for="cv-password">Password to download</label>
+            <div class="cv-download-controls">
+              <input id="cv-password" type="password" required aria-describedby="cv-download-status" />
+              <button type="submit">Download PDF</button>
+            </div>
+            <p class="cv-download-status" id="cv-download-status" role="status"></p>
+          </form>
+          <noscript><p>Enable JavaScript to download the PDF.</p></noscript>
+        </div>
+      )}
+    </div>
+
+    {cv ? (
+      <div class="cv-preview">
+        {cv.previewPages.map(({ src, width, height }, index) => (
+          <img
+            src={src}
+            width={width}
+            height={height}
+            alt={`Curriculum vitae of ${name}, page ${index + 1} of ${cv.previewPages.length}`}
+            loading={index === 0 ? 'eager' : 'lazy'}
+            fetchpriority={index === 0 ? 'high' : undefined}
+            decoding="async"
+          />
+        ))}
+      </div>
+    ) : (
+      <p class="cv-empty">A public CV PDF will be available here.</p>
+    )}
+  </section>
+</Layout>
+
+<script>
+  import { deriveCvKey, IV_BYTES, SALT_BYTES, TAG_BYTES } from '../lib/cv-crypto.mjs';
+
+  const form = document.querySelector<HTMLFormElement>('[data-cv-src]');
+  const input = document.querySelector<HTMLInputElement>('#cv-password');
+  const status = document.querySelector<HTMLElement>('#cv-download-status');
+  const button = form?.querySelector<HTMLButtonElement>('button');
+  const source = form?.dataset.cvSrc;
+
+  if (form && input && status && button && source) {
+    form.hidden = false;
+
+    if (!globalThis.crypto?.subtle) {
+      input.disabled = true;
+      button.disabled = true;
+      status.textContent = 'Open this page over HTTPS to download the PDF.';
+    }
+
+    input.addEventListener('input', () => {
+      input.removeAttribute('aria-invalid');
+      status.textContent = '';
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      if (button.disabled) return;
+
+      button.disabled = true;
+      input.readOnly = true;
+      status.textContent = 'Preparing download…';
+
+      try {
+        const response = await fetch(source);
+        if (!response.ok) throw new Error('The encrypted file is unavailable.');
+
+        const payload = await response.arrayBuffer();
+        const ciphertextOffset = SALT_BYTES + IV_BYTES;
+        if (payload.byteLength <= ciphertextOffset + TAG_BYTES) {
+          throw new Error('The encrypted file is incomplete.');
+        }
+
+        const key = await deriveCvKey(input.value, payload.slice(0, SALT_BYTES), 'decrypt');
+        const iv = payload.slice(SALT_BYTES, ciphertextOffset);
+        const pdf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, payload.slice(ciphertextOffset));
+        const url = URL.createObjectURL(new Blob([pdf], { type: 'application/pdf' }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = 'yixin-song-cv.pdf';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
+
+        form.reset();
+        input.removeAttribute('aria-invalid');
+        status.textContent = 'PDF download started.';
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'OperationError') {
+          input.setAttribute('aria-invalid', 'true');
+          status.textContent = 'Incorrect password. Please try again.';
+          input.focus();
+          input.select();
+        } else {
+          status.textContent = 'Could not prepare the PDF. Please try again.';
+        }
+      } finally {
+        input.readOnly = false;
+        button.disabled = false;
+      }
+    });
+  }
+</script>
+
+<style>
+  .cv {
+    margin-bottom: 3.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .cv-summary {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-4) var(--space-5);
+    padding-block: 1.25rem;
+  }
+
+  .cv-summary h2,
+  .cv-summary p {
+    margin: 0;
+  }
+
+  .cv-summary p {
+    margin-top: 0.35rem;
+    color: var(--muted);
+  }
+
+  .cv-download label {
+    display: block;
+    margin-bottom: var(--space-1);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .cv-download-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  .cv-download input,
+  .cv-download button {
+    min-height: 42px;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    font: inherit;
+  }
+
+  .cv-download input {
+    width: min(11rem, 100%);
+    background: var(--background);
+    color: var(--text);
+  }
+
+  .cv-download input[aria-invalid='true'] { border-color: var(--accent); }
+
+  .cv-download button {
+    border-color: var(--accent-line);
+    background: var(--accent-surface);
+    color: var(--accent);
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .cv-download button:hover:not(:disabled) { border-color: var(--accent); }
+  .cv-download button:disabled { opacity: 0.65; cursor: default; }
+
+  .cv-summary .cv-download-status {
+    max-width: 35ch;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+
+  .cv-preview {
+    display: grid;
+    gap: var(--space-3);
+    padding: clamp(0.35rem, 2.5vw, 1.5rem);
+    border: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .cv-preview img {
+    width: min(100%, 50rem);
+    height: auto;
+    margin-inline: auto;
+    border: 1px solid var(--line);
+    background: white;
+  }
+
+  .cv-empty {
+    margin: 0;
+    padding: 1rem 1.125rem;
+    background: var(--accent-surface);
+    color: var(--muted);
+  }
+</style>

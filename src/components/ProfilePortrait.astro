@@ -1,0 +1,76 @@
+---
+import { profile } from '../data/profile';
+
+const initials = profile.name.split(/\s+/).map((name) => name[0]).slice(0, 2).join('');
+---
+
+<figure class="portrait">
+  {profile.photo ? (
+    <img
+      src={profile.photo.src}
+      srcset={profile.photo.srcset}
+      sizes="(max-width: 444px) 27vw, (max-width: 640px) 120px, (max-width: 750px) 180px, (max-width: 1152px) 24vw, 280px"
+      alt={profile.photo.alt}
+      width={profile.photo.width}
+      height={profile.photo.height}
+      fetchpriority="high"
+      decoding="async"
+    />
+  ) : (
+    <div class="portrait-placeholder" aria-hidden="true">
+      <svg width="280" height="280" viewBox="0 0 280 280" fill="none" focusable="false">
+        <path class="grid" d="M56 0v280M112 0v280M168 0v280M224 0v280M0 56h280M0 112h280M0 168h280M0 224h280" />
+        <circle class="circle" cx="140" cy="140" r="91" />
+        <circle class="circle" cx="140" cy="140" r="108" stroke-dasharray="2 4" />
+        <path class="corner" d="M19 33V19h14m214 0h14v14m0 214v14h-14m-214 0H19v-14" />
+        <path class="corner" d="M140 26v12m-6-6h12m102 102v12m-6-6h12m-114 102v12m-6-6h12M32 134v12m-6-6h12" />
+      </svg>
+      <span>{initials}</span>
+    </div>
+  )}
+</figure>
+
+<style>
+  .portrait {
+    overflow: hidden;
+    width: 100%;
+    aspect-ratio: 1;
+    border: 1px solid var(--accent-line);
+    border-radius: 4px;
+    background: var(--accent-surface);
+  }
+
+  img, .portrait-placeholder {
+    width: 100%;
+    height: 100%;
+  }
+
+  img { object-fit: cover; }
+
+  .portrait-placeholder {
+    position: relative;
+    display: grid;
+    place-items: center;
+    color: var(--accent);
+    container-type: inline-size;
+  }
+
+  .portrait-placeholder svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke: currentColor;
+  }
+
+  .grid { opacity: 0.11; }
+  .circle { opacity: 0.26; }
+  .corner { opacity: 0.5; }
+
+  .portrait-placeholder span {
+    position: relative;
+    padding-right: 0.075em;
+    font: 400 clamp(2.4rem, 32cqw, 5.1rem)/1 var(--font-serif);
+    letter-spacing: -0.075em;
+  }
+</style>

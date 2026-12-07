@@ -1,0 +1,80 @@
+---
+import ProjectEntry from '../../components/ProjectEntry.astro';
+import PublicationList from '../../components/PublicationList.astro';
+import { projects, publications } from '../../data/content';
+import { profile } from '../../data/profile';
+import Layout from '../../layouts/BaseLayout.astro';
+
+const interests = new Intl.ListFormat('en', { type: 'conjunction' }).format(profile.researchInterests);
+---
+
+<Layout title="Research" description={`Research interests and public projects of ${profile.name} in ${interests}.`}>
+  <header class="page-heading">
+    <h1 class="page-title">Research</h1>
+    <p class="page-intro">{profile.researchSummary}</p>
+  </header>
+
+  <section class="research-interests" aria-labelledby="interests-heading">
+    <h2 class="section-title" id="interests-heading">Research Interests</h2>
+    <ul role="list">
+      {profile.researchInterests.map((interest) => <li>{interest}</li>)}
+    </ul>
+  </section>
+
+  <section class="research-list" aria-labelledby="projects-heading">
+    <h2 class="section-title" id="projects-heading">Projects</h2>
+    {projects.length > 0
+      ? projects.map((project) => <ProjectEntry project={project} showDetails />)
+      : <p class="research-empty">Public project summaries and materials will appear here.</p>}
+  </section>
+
+  {publications.length > 0 && (
+    <section class="research-list" aria-labelledby="publications-heading">
+      <h2 class="section-title" id="publications-heading">Publications</h2>
+      <PublicationList publications={publications} />
+    </section>
+  )}
+</Layout>
+
+<style>
+  .research-interests {
+    margin-bottom: clamp(2.5rem, 7vw, 4.75rem);
+  }
+
+  .research-interests ul {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-2) var(--space-5);
+    padding: var(--space-2) 0;
+    margin: var(--space-4) 0 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .research-interests li {
+    padding: var(--space-2) 0;
+    color: var(--accent);
+  }
+
+  .research-list {
+    margin-bottom: 2.75rem;
+  }
+
+  .research-list h2 {
+    margin: 0 0 var(--space-4);
+  }
+
+  .research-empty {
+    margin: 0;
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  @media (min-width: 42rem) {
+    .research-interests ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

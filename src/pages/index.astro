@@ -1,0 +1,390 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icon from '../components/Icon.astro';
+import ProfilePortrait from '../components/ProfilePortrait.astro';
+import ProjectEntry from '../components/ProjectEntry.astro';
+import PublicationList from '../components/PublicationList.astro';
+import { education, honors, news, projects, publications } from '../data/content';
+import { profile } from '../data/profile';
+
+const selectedProjects = projects.filter((project) => project.featured);
+const recentNews = [...news].sort((a, b) => b.date.localeCompare(a.date));
+const newsDate = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
+const description = `${profile.name}, an undergraduate in ${profile.field} at ${profile.university}. Research interests include ${profile.researchInterests.join(', ')}.`;
+---
+
+<BaseLayout description={description}>
+  <section class="hero" aria-labelledby="name">
+    <div class="hero-content">
+      <p class="role">{profile.role}</p>
+      <h1 id="name">{profile.name}</h1>
+      {profile.nameNative && <p class="native-name" lang="zh-Hans">{profile.nameNative}</p>}
+      <p class="affiliation">
+        <span>{profile.field}</span>
+        <span class="affiliation-dot" aria-hidden="true">·</span>
+        <span>{profile.university}</span>
+      </p>
+      <a class="icon-link profile-email" href={`mailto:${profile.email}`}>
+        <Icon name="envelope" size={16} />
+        {profile.email}
+      </a>
+      <div class="profile-links">
+        {profile.links.map(({ label, href }) => (
+          <a class="profile-link" href={href}>
+            <Icon name={label === 'GitHub' ? 'github' : 'arrow-up-right'} />
+            {label}
+          </a>
+        ))}
+        <a class="profile-link" href="/cv/">
+          <Icon name="document" />
+          Curriculum Vitae
+        </a>
+      </div>
+    </div>
+    <div class="hero-portrait"><ProfilePortrait /></div>
+  </section>
+
+  <div class="overview">
+    <section aria-labelledby="about">
+      <h2 class="section-title" id="about">About Me</h2>
+      <div class="bio">
+        {profile.bio.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+    </section>
+    <section class="interests" aria-labelledby="interests">
+      <h2 class="section-title" id="interests">Research Interests</h2>
+      <ul role="list">
+        {profile.researchInterests.map((interest) => <li>{interest}</li>)}
+      </ul>
+    </section>
+  </div>
+
+  {recentNews.length > 0 && (
+    <section class="home-section" aria-labelledby="news">
+      <h2 class="section-title" id="news">News</h2>
+      <ul class="detail-list" role="list">
+        {recentNews.map(({ date, title, href }) => (
+          <li class="news-item">
+            <time datetime={date}>{newsDate.format(new Date(date))}</time>
+            <span>{href ? <a href={href}>{title}</a> : title}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="home-section" aria-labelledby="selected-research">
+    <div class="section-heading">
+      <h2 class="section-title" id="selected-research">Selected Research</h2>
+      <a class="icon-link" href="/research/">Research page <Icon name="arrow-right" size={15} /></a>
+    </div>
+    {selectedProjects.length > 0 ? (
+      <div class="selected-projects">
+        {selectedProjects.map((project) => <ProjectEntry project={project} showVideo={false} />)}
+      </div>
+    ) : (
+      <p class="empty-research">{projects.length ? 'Browse projects on the research page.' : 'Project listings will appear here when available.'}</p>
+    )}
+  </section>
+
+  {publications.length > 0 && (
+    <section class="home-section" aria-labelledby="publications">
+      <h2 class="section-title" id="publications">Publications</h2>
+      <PublicationList publications={publications} />
+    </section>
+  )}
+
+  <section class="home-section" aria-labelledby="education">
+    <h2 class="section-title" id="education">Education</h2>
+    <ul class="detail-list education-list" role="list">
+      {education.map(({ institution, program, division, dates, metrics }) => (
+        <li class="education-item">
+          <span class="education-icon" aria-hidden="true"><Icon name="university" size={20} /></span>
+          <div>
+            <div class="education-overview">
+              <div>
+                <p class="institution">{institution}</p>
+                <p class="education-program">{program}</p>
+                {division && <p class="education-division">{division}</p>}
+              </div>
+              {dates && <p class="entry-date">{dates}</p>}
+            </div>
+            {metrics?.length ? (
+              <dl class="education-metrics">
+                {metrics.map(({ label, value }) => (
+                  <div>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : null}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  {honors.length > 0 && (
+    <section class="home-section" aria-labelledby="honors">
+      <h2 class="section-title" id="honors">Selected Honors &amp; Awards</h2>
+      <ul class="detail-list" role="list">
+        {honors.map(({ title, issuer, date }) => (
+          <li class="honor-item">
+            <div>
+              <p class="institution">{title}</p>
+              {issuer && <p class="muted">{issuer}</p>}
+            </div>
+            {date && <span class="entry-date">{date}</span>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+</BaseLayout>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(180px, 26.5%);
+    align-items: center;
+    gap: clamp(1.75rem, 8vw, 6rem);
+    padding-block: clamp(3rem, 6.2vw, 5rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .role {
+    margin-bottom: var(--space-3);
+    color: var(--accent);
+    font-size: 0.75rem;
+    font-weight: 650;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  h1 {
+    font-size: clamp(3.6rem, 7.3vw, 5.45rem);
+    line-height: 1.03;
+    letter-spacing: -0.065em;
+  }
+
+  .native-name {
+    margin-top: var(--space-2);
+    color: var(--accent);
+    font-family: 'Songti SC', 'Noto Serif CJK SC', SimSun, var(--font-serif);
+    font-size: clamp(1.1rem, 2.25vw, 1.55rem);
+    letter-spacing: 0.11em;
+  }
+
+  .affiliation {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 var(--space-2);
+    margin-top: var(--space-4);
+    color: var(--muted);
+    font-size: clamp(0.9375rem, 2vw, 1.0625rem);
+  }
+
+  .affiliation-dot { color: var(--accent); }
+
+  .profile-email {
+    justify-self: start;
+    width: fit-content;
+    margin-top: var(--space-2);
+    font-size: 0.9375rem;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-email :global(svg) { flex-shrink: 0; }
+
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-3);
+    margin-top: var(--space-5);
+  }
+
+  .profile-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 42px;
+    padding: var(--space-1) var(--space-3);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: var(--text);
+    font-size: 0.875rem;
+    font-weight: 550;
+    text-decoration: none;
+  }
+
+  .profile-link:hover {
+    border-color: var(--accent-line);
+    background: var(--accent-surface);
+    color: var(--accent);
+  }
+
+  .profile-link :global(svg) { color: var(--accent); }
+
+  .overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(2rem, 6vw, 5.125rem);
+    padding-block: clamp(2rem, 5vw, 3.375rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bio {
+    display: grid;
+    gap: var(--space-3);
+    max-width: 51ch;
+    margin-top: var(--space-3);
+    color: var(--muted);
+    line-height: 1.78;
+  }
+
+  .interests {
+    padding-left: clamp(1.5rem, 3.6vw, 3.125rem);
+    border-left: 1px solid var(--line);
+  }
+
+  .interests ul {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+    padding: 0;
+    list-style: none;
+  }
+
+  .interests li {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-2);
+    font-size: 0.9375rem;
+  }
+
+  .interests li::before {
+    align-self: center;
+    width: 5px;
+    height: 5px;
+    flex: 0 0 5px;
+    border-radius: 50%;
+    background: var(--accent);
+    content: '';
+  }
+
+  .home-section {
+    padding-block: clamp(1.75rem, 4vw, 2.75rem);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .home-section:last-child { padding-bottom: 0; border-bottom: 0; }
+
+  .section-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-2) var(--space-4);
+  }
+
+  .section-heading a {
+    font-size: 0.875rem;
+    font-weight: 550;
+  }
+
+  .empty-research { margin-top: var(--space-3); color: var(--muted); }
+  .selected-projects { margin-top: var(--space-4); }
+
+  .detail-list {
+    display: grid;
+    gap: var(--space-4);
+    margin-top: var(--space-4);
+    padding: 0;
+    list-style: none;
+  }
+
+  .news-item {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .education-list { gap: var(--space-5); }
+
+  .education-item {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    align-items: start;
+    gap: var(--space-3);
+  }
+
+  .education-overview {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-1) var(--space-3);
+  }
+
+  .education-metrics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-5);
+    margin: var(--space-3) 0 0;
+  }
+
+  .education-metrics dt { color: var(--muted); font-size: 0.8125rem; }
+  .education-metrics dd { margin: 0; font-size: 0.9375rem; font-weight: 550; }
+
+  .honor-item {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) max-content;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .education-icon {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    place-items: center;
+    border: 1px solid var(--accent-line);
+    border-radius: 4px;
+    background: var(--accent-surface);
+    color: var(--accent);
+  }
+
+  .institution { font-weight: 600; }
+  .education-program { font-size: 0.9375rem; }
+  .education-division, .entry-date, time { color: var(--muted); font-size: 0.9375rem; }
+  time { flex: 0 0 5.5rem; }
+
+  @media (max-width: 640px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) clamp(5rem, 27vw, 7.5rem);
+      grid-template-areas:
+        'role role'
+        'name name'
+        'native native'
+        'affiliation portrait'
+        'email email'
+        'links links';
+      gap: 0 var(--space-4);
+      padding-block: 2.65rem var(--space-6);
+    }
+
+    .hero-content { display: contents; }
+    .role { grid-area: role; }
+    h1 { grid-area: name; font-size: clamp(3.15rem, 11vw, 4.625rem); }
+    .native-name { grid-area: native; }
+    .hero-portrait { grid-area: portrait; margin-top: var(--space-2); }
+    .affiliation { grid-area: affiliation; flex-direction: column; }
+    .affiliation-dot { display: none; }
+    .profile-email { grid-area: email; }
+    .profile-links { grid-area: links; margin-top: var(--space-4); }
+    .overview { grid-template-columns: minmax(0, 1fr); gap: var(--space-5); }
+    .interests { padding: 0; border: 0; }
+  }
+</style>

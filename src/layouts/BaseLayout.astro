@@ -1,0 +1,280 @@
+---
+import Icon from '../components/Icon.astro';
+import { profile } from '../data/profile';
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description: string;
+  image?: { src: string; alt: string };
+}
+
+const {
+  title,
+  description,
+  image = { src: '/images/social.png', alt: `${profile.name} · Academic homepage` },
+} = Astro.props;
+
+const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | Academic Homepage`;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
+const socialImage = new URL(image.src, canonical);
+const initials = profile.name.split(/\s+/).map((name) => name[0]).slice(0, 2).join('');
+const navigation = [
+  { label: 'Home', href: '/' },
+  { label: 'Research', href: '/research/' },
+  { label: 'CV', href: '/cv/' },
+];
+const currentPath = canonical.pathname.replace(/\/?$/, '/');
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical.href} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" sizes="any" href="/favicon.ico" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={profile.name} />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:image" content={socialImage.href} />
+    <meta property="og:image:alt" content={image.alt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('preferred-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch {
+        // The stylesheet still follows the system preference when storage is unavailable.
+      }
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <header class="site-header">
+      <div class="site-container header-inner">
+        <a class="site-brand" href="/" aria-label={`${profile.name} home`}>
+          <span class="brand-mark" aria-hidden="true">{initials}</span>
+          <span class="brand-name">{profile.name}</span>
+        </a>
+        <div class="header-controls">
+          <nav aria-label="Main navigation">
+            {navigation.map(({ label, href }) => (
+              <a href={href} aria-current={currentPath === href ? 'page' : href !== '/' && currentPath.startsWith(href) ? 'location' : undefined}>{label}</a>
+            ))}
+          </nav>
+          <button class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" data-theme-toggle hidden>
+            <span class="moon-icon"><Icon name="moon" size={18} /></span>
+            <span class="sun-icon"><Icon name="sun" size={18} /></span>
+          </button>
+        </div>
+      </div>
+    </header>
+    <main class="site-container site-main" id="main-content" tabindex="-1">
+      <slot />
+    </main>
+    <footer class="site-footer">
+      <div class="site-container footer-inner">
+        <p>{profile.name} <span>{profile.university}</span></p>
+        <div class="footer-links">
+          {profile.links.map(({ label, href }) => (
+            <a class="icon-link" href={href}>{label}<Icon name="arrow-up-right" size={13} /></a>
+          ))}
+        </div>
+      </div>
+    </footer>
+  </body>
+</html>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-theme-toggle]');
+  const root = document.documentElement;
+  const systemTheme = window.matchMedia('(prefers-color-scheme: dark)');
+
+  if (button) {
+    const isDark = () => (root.dataset.theme ?? (systemTheme.matches ? 'dark' : 'light')) === 'dark';
+
+    const updateButton = () => {
+      const dark = isDark();
+      button.setAttribute('aria-pressed', String(dark));
+      button.title = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    };
+
+    updateButton();
+    button.hidden = false;
+    systemTheme.addEventListener('change', updateButton);
+
+    button.addEventListener('click', () => {
+      const next = isDark() ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('preferred-theme', next);
+      } catch {
+        // The toggle can still change the current page theme.
+      }
+      updateButton();
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .header-inner,
+  .header-controls,
+  nav,
+  .site-brand {
+    display: flex;
+    align-items: center;
+  }
+
+  .header-inner {
+    min-height: 72px;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+
+  .site-brand {
+    gap: 11px;
+    color: var(--text);
+    font-size: 0.9375rem;
+    font-weight: 650;
+    white-space: nowrap;
+    text-decoration: none;
+  }
+
+  .brand-mark {
+    display: grid;
+    width: 33px;
+    height: 33px;
+    place-items: center;
+    border: 1px solid var(--accent-line);
+    border-radius: 5px;
+    background: var(--accent-surface);
+    color: var(--accent);
+    font-family: var(--font-serif);
+    font-size: 0.875rem;
+    font-weight: 400;
+  }
+
+  .header-controls {
+    gap: clamp(0.65rem, 2.35vw, 1.75rem);
+  }
+
+  nav {
+    gap: clamp(0.8rem, 2.6vw, 1.85rem);
+  }
+
+  nav a {
+    position: relative;
+    display: grid;
+    align-items: center;
+    min-height: 44px;
+    color: var(--muted);
+    font-size: 0.875rem;
+    font-weight: 550;
+    text-decoration: none;
+  }
+
+  nav a:hover,
+  nav a[aria-current] {
+    color: var(--accent);
+  }
+
+  nav a[aria-current]::after {
+    position: absolute;
+    right: 0;
+    bottom: 5px;
+    left: 0;
+    height: 1px;
+    background: currentColor;
+    content: '';
+  }
+
+  .theme-toggle {
+    width: 38px;
+    height: 38px;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .theme-toggle:not([hidden]) {
+    display: grid;
+    place-items: center;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--accent-line);
+    background: var(--accent-surface);
+    color: var(--accent);
+  }
+
+  .theme-toggle span {
+    line-height: 0;
+  }
+
+  .theme-toggle[aria-pressed='false'] .sun-icon,
+  .theme-toggle[aria-pressed='true'] .moon-icon {
+    display: none;
+  }
+
+  .site-main {
+    flex: 1;
+    padding-bottom: clamp(3.5rem, 8vw, 6rem);
+  }
+
+  .site-footer {
+    border-top: 1px solid var(--line);
+  }
+
+  .footer-inner,
+  .footer-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .footer-inner {
+    min-height: 76px;
+    justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    padding-block: var(--space-4);
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+
+  .footer-inner p {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  .footer-inner p span {
+    margin-inline-start: 0.65rem;
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  .footer-links {
+    gap: var(--space-3);
+  }
+
+  @media (max-width: 600px) {
+    .header-inner { min-height: 62px; }
+    .footer-inner p span { display: block; margin-inline-start: 0; }
+  }
+
+  @media (max-width: 365px) {
+    .brand-name { display: none; }
+  }
+</style>
