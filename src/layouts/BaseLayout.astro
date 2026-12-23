@@ -6,16 +6,18 @@ import '../styles/global.css';
 interface Props {
   title?: string;
   description: string;
-  image?: { src: string; alt: string };
+  image?: { src: string; alt: string; width?: number; height?: number };
+  ogType?: 'website' | 'profile';
 }
 
 const {
   title,
   description,
-  image = { src: '/images/social.png', alt: `${profile.name} · Academic homepage` },
+  image = { src: '/images/social.png', alt: `${profile.name}, Artificial Intelligence undergraduate at ${profile.university}`, width: 1200, height: 630 },
+  ogType = 'website',
 } = Astro.props;
 
-const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | Academic Homepage`;
+const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | Robotics & 3D Vision at ${profile.universityAbbreviation}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const socialImage = new URL(image.src, canonical);
 const initials = profile.name.split(/\s+/).map((name) => name[0]).slice(0, 2).join('');
@@ -37,14 +39,21 @@ const currentPath = canonical.pathname.replace(/\/?$/, '/');
     <link rel="canonical" href={canonical.href} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="icon" sizes="any" href="/favicon.ico" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical.href} />
     <meta property="og:image" content={socialImage.href} />
     <meta property="og:image:alt" content={image.alt} />
+    {image.width && <meta property="og:image:width" content={String(image.width)} />}
+    {image.height && <meta property="og:image:height" content={String(image.height)} />}
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={pageTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={socialImage.href} />
+    <meta name="twitter:image:alt" content={image.alt} />
+    <slot name="head" />
     <script is:inline>
       try {
         const theme = localStorage.getItem('preferred-theme');

@@ -4,6 +4,7 @@ export interface Project {
   slug: string;
   title: string;
   abstract: string;
+  seo?: { title: string; description: string };
   authors?: string[];
   dates?: string;
   affiliation?: string;
@@ -49,6 +50,10 @@ export const projects: Project[] = [
   {
     slug: 'failure-aware-3d-reconstruction',
     title: 'Failure-Aware 3D Reconstruction for Planetary Environments',
+    seo: {
+      title: 'Failure-Aware 3D Reconstruction',
+      description: 'Yixin Song studies how calibration errors and intermittent localization failures affect 3D reconstruction in planetary environments.',
+    },
     abstract: 'This research investigates robust 3D reconstruction in challenging planetary environments, where imperfect calibration and intermittent localisation failures can compromise geometric consistency.',
     dates: 'September 2026 – Present',
     affiliation: profile.university,
@@ -62,6 +67,10 @@ export const projects: Project[] = [
   {
     slug: 'mars-analog-rover-exploration',
     title: 'Mars-Analog Rover Perception and Autonomous Exploration',
+    seo: {
+      title: 'Mars-Analog Rover Perception & Exploration',
+      description: 'Yixin Song contributed to RGB-D perception, terrain segmentation, and field evaluation for a rover exploring Mars-analog terrain.',
+    },
     abstract: 'This project explores robotic perception and autonomous exploration in Mars-analog environments using an RGB-D-equipped mobile robot.',
     dates: 'July 2026 – September 2026',
     affiliation: profile.university,

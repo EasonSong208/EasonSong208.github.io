@@ -5,10 +5,10 @@ import { projects, publications } from '../../data/content';
 import { profile } from '../../data/profile';
 import Layout from '../../layouts/BaseLayout.astro';
 
-const interests = new Intl.ListFormat('en', { type: 'conjunction' }).format(profile.researchInterests);
+const description = `Research by ${profile.name} at ${profile.universityAbbreviation} on dexterous manipulation, embodied AI, 3D reconstruction, and robot perception.`;
 ---
 
-<Layout title="Research" description={`Research interests and public projects of ${profile.name} in ${interests}.`}>
+<Layout title="Research in Robotics & 3D Vision" description={description}>
   <header class="page-heading">
     <h1 class="page-title">Research</h1>
     <p class="page-intro">{profile.researchSummary}</p>

@@ -10,10 +10,35 @@ import { profile } from '../data/profile';
 const selectedProjects = projects.filter((project) => project.featured);
 const recentNews = [...news].sort((a, b) => b.date.localeCompare(a.date));
 const newsDate = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-const description = `${profile.name}, an undergraduate in ${profile.field} at ${profile.university}. Research interests include ${profile.researchInterests.join(', ')}.`;
+const description = `${profile.name} (${profile.alternateName}) studies AI at ${profile.university} (${profile.universityAbbreviation}), with interests in robotics, dexterous manipulation, embodied AI, and 3D vision.`;
+const homeUrl = new URL('/', Astro.site ?? Astro.url);
+const profilePage = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  '@id': new URL('#profile', homeUrl).href,
+  url: homeUrl.href,
+  mainEntity: {
+    '@type': 'Person',
+    '@id': new URL('#person', homeUrl).href,
+    name: profile.name,
+    alternateName: [profile.alternateName, profile.nameNative, profile.githubHandle],
+    url: homeUrl.href,
+    description,
+    image: profile.photo ? new URL(profile.photo.src, homeUrl).href : undefined,
+    affiliation: {
+      '@type': 'CollegeOrUniversity',
+      name: profile.university,
+      alternateName: profile.universityAbbreviation,
+      url: profile.universityUrl,
+    },
+    sameAs: profile.links.filter(({ label }) => label === 'GitHub').map(({ href }) => href),
+    knowsAbout: ['Robotics', ...profile.researchInterests],
+  },
+};
 ---
 
-<BaseLayout description={description}>
+<BaseLayout description={description} ogType="profile">
+  <script slot="head" is:inline type="application/ld+json" set:html={JSON.stringify(profilePage).replace(/</g, '\\u003c')} />
   <section class="hero" aria-labelledby="name">
     <div class="hero-content">
       <p class="role">{profile.role}</p>
