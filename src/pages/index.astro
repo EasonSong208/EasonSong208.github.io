@@ -10,7 +10,7 @@ import { profile } from '../data/profile';
 const selectedProjects = projects.filter((project) => project.featured);
 const recentNews = [...news].sort((a, b) => b.date.localeCompare(a.date));
 const newsDate = new Intl.DateTimeFormat('en', { month: 'short', year: 'numeric', timeZone: 'UTC' });
-const description = `${profile.name} (${profile.alternateName}) studies AI at ${profile.university} (${profile.universityAbbreviation}), with interests in robotics, dexterous manipulation, embodied AI, and 3D vision.`;
+const description = `${profile.name} (${profile.nameNative}, ${profile.alternateName}) studies AI at ${profile.university} (${profile.universityAbbreviation}), with interests in robotics, dexterous manipulation, embodied AI, and 3D vision.`;
 const homeUrl = new URL('/', Astro.site ?? Astro.url);
 const profilePage = {
   '@context': 'https://schema.org',

@@ -17,7 +17,9 @@ const {
   ogType = 'website',
 } = Astro.props;
 
-const pageTitle = title ? `${title} | ${profile.name}` : `${profile.name} | Robotics & 3D Vision at ${profile.universityAbbreviation}`;
+const pageTitle = title
+  ? `${title} | ${profile.name}`
+  : `${profile.name} (${profile.nameNative}) | Robotics & 3D Vision at ${profile.universityAbbreviation}`;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url);
 const socialImage = new URL(image.src, canonical);
 const initials = profile.name.split(/\s+/).map((name) => name[0]).slice(0, 2).join('');
